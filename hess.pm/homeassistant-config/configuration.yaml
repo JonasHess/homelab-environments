@@ -201,6 +201,13 @@ input_boolean:
     name: Badezimmer Dach Radio aktiv
     icon: mdi:radio
 
+  # Enables the Christmas tree schedule. Off leaves the plug alone, so the tree is then switched by
+  # hand only. No initial: so the choice survives a restart; on a fresh install it starts off and
+  # has to be switched on once.
+  christmas_tree_schedule:
+    name: Weihnachtsbaum Zeitplan
+    icon: mdi:calendar-clock
+
 input_select:
   # Station the bathroom radio script plays. Each option is spoken to the Echo as "Spiele <option>",
   # so it must be a name Alexa recognises in German. No initial: so the last selection survives a
@@ -246,6 +253,19 @@ input_datetime:
     name: Sport Lena
     icon: mdi:run
     has_date: true
+    has_time: true
+  # Daily on and off time of the Christmas tree. No initial: so times set in the UI survive a
+  # restart; on a fresh install both start at 00:00 and have to be set once (intended: 15:00 and
+  # 00:00). The schedule does nothing while both are equal.
+  christmas_tree_on:
+    name: Weihnachtsbaum an um
+    icon: mdi:pine-tree
+    has_date: false
+    has_time: true
+  christmas_tree_off:
+    name: Weihnachtsbaum aus um
+    icon: mdi:weather-night
+    has_date: false
     has_time: true
 
 timer:

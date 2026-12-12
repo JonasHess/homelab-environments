@@ -16,6 +16,29 @@ views:
       - type: light-brightness
 
   - type: grid
+    title: Weihnachtsbaum
+    cards:
+    - type: tile
+      entity: switch.s28
+      name: Weihnachtsbaum
+      icon: mdi:pine-tree
+      color: green
+      tap_action:
+        action: toggle
+    - type: tile
+      entity: input_boolean.christmas_tree_schedule
+      name: Zeitplan
+      icon: mdi:calendar-clock
+      tap_action:
+        action: toggle
+    - type: entities
+      entities:
+      - entity: input_datetime.christmas_tree_on
+        name: An um
+      - entity: input_datetime.christmas_tree_off
+        name: Aus um
+
+  - type: grid
     title: Szenen
     cards:
     - type: tile

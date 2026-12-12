@@ -841,3 +841,50 @@
     data:
       message: 'Lena, Zeit für Sport: dein letztes Training ist {{ days }} Tage her.'
   mode: single
+
+- id: '1793300000001'
+  alias: Christmas tree schedule
+  description: >-
+    Switches the Christmas tree plug S28 in the Wohnzimmer on at input_datetime.christmas_tree_on and
+    off at input_datetime.christmas_tree_off while input_boolean.christmas_tree_schedule is on. The
+    off time may lie after midnight. Switching the plug by hand holds until the next of the two
+    times. Enabling the schedule, changing a time and a restart of Home Assistant apply the state
+    that is due right now, so a switching time missed during a restart cannot leave the tree on all
+    night.
+  triggers:
+  - trigger: time
+    at:
+    - input_datetime.christmas_tree_on
+    - input_datetime.christmas_tree_off
+  - trigger: state
+    entity_id:
+    - input_datetime.christmas_tree_on
+    - input_datetime.christmas_tree_off
+    to:
+  - trigger: state
+    entity_id: input_boolean.christmas_tree_schedule
+    to: 'on'
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: state
+    entity_id: input_boolean.christmas_tree_schedule
+    state: 'on'
+  - condition: template
+    value_template: >-
+      {{ states('input_datetime.christmas_tree_on') != states('input_datetime.christmas_tree_off') }}
+    note: Equal times define no period, which is also the state of a fresh install.
+  actions:
+  - wait_template: "{{ not is_state('switch.s28', 'unavailable') }}"
+    timeout:
+      minutes: 2
+  - variables:
+      tree_due: >-
+        {% set t = now().strftime('%H:%M:%S') %}
+        {% set start = states('input_datetime.christmas_tree_on') %}
+        {% set end = states('input_datetime.christmas_tree_off') %}
+        {{ start <= t < end if start < end else (t >= start or t < end) }}
+  - action: "switch.turn_{{ 'on' if tree_due else 'off' }}"
+    target:
+      entity_id: switch.s28
+  mode: restart
