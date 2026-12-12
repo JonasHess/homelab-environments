@@ -1148,6 +1148,64 @@ smartHome:
           condition: morning_dim
       homeAssistantResources:
       - light_esszimmer
+  # Hue tap dial: short press on, hold off, the dial dims the last used button's lights.
+  - name: EG Esszimmer Dial
+    type: HueRDM002
+    devices:
+    - SW-EG-ESSZ-DIAL
+    groups:
+    - position: '1'
+      profile: HueRDM002Button1LightDefault
+      triggers:
+      - trigger: HUE_RDM002_BUTTON_1
+        sequences:
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Day
+          condition: morning_bright_or_day
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Night
+          condition: morning_dim
+      homeAssistantResources:
+      - light_esszimmer
+    - position: '1'
+      profile: HueRDM002Button2LightDefault
+      triggers:
+      - trigger: HUE_RDM002_BUTTON_2
+        sequences:
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Day
+          condition: morning_bright_or_day
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Night
+          condition: morning_dim
+      homeAssistantResources:
+      - light_esszimmer
+    - position: '1'
+      profile: HueRDM002Button3LightDefault
+      triggers:
+      - trigger: HUE_RDM002_BUTTON_3
+        sequences:
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Day
+          condition: morning_bright_or_day
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Night
+          condition: morning_dim
+      homeAssistantResources:
+      - light_esszimmer
+    - position: '1'
+      profile: HueRDM002Button4LightDefault
+      triggers:
+      - trigger: HUE_RDM002_BUTTON_4
+        sequences:
+        - homeAssistantResources:
+          - Wohnzimmer DimmerSwitch 01 Day
+          condition: morning_bright_or_day
+        - homeAssistantResources:
+          - Wohnzimmer DimmerSwitch 01 Night
+          condition: morning_dim
+      homeAssistantResources:
+      - light_wohnzimmer
   # 2-gang shutter switch for the Wohnzimmer rollos. Gangs are crossed on purpose:
   # left gang controls the RIGHT rollo, right gang controls the LEFT rollo.
   - name: EG Esszimmer 3
