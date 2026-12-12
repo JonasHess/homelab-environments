@@ -29,13 +29,13 @@ views:
       - entity: input_datetime.reminders_muted_until
         name: Stumm bis
 
-  # Mutes only the spoken wake-up time in the bedroom; ends by itself at the time below.
+  # Mutes only the spoken wake-up time in the bedroom; ends by itself after 8 hours.
   - type: grid
     title: Weckruf Schlafzimmer
     cards:
     - type: markdown
       content: >-
-        {% if is_state('input_boolean.wakeup_muted', 'on') %}🔇 **Stumm** bis {{ (state_attr('input_datetime.wakeup_muted_until', 'timestamp') or 0) | timestamp_custom('%d.%m. um %H:%M') }}
+        {% if is_state('input_boolean.wakeup_muted', 'on') %}🔇 **Stumm** bis {{ as_timestamp(state_attr('timer.wakeup_mute', 'finishes_at'), 0) | timestamp_custom('%d.%m. um %H:%M') }}
         {% else %}⏰ Der Weckruf ist an
         {% endif %}
     - type: tile
@@ -47,10 +47,6 @@ views:
         columns: full
       tap_action:
         action: toggle
-    - type: entities
-      entities:
-      - entity: input_datetime.wakeup_muted_until
-        name: Stumm bis
 
   # Each chore: one status line in plain German, then one full-width button. The buttons hide
   # their state, because a script's state is only "Off" and says nothing about the chore.
@@ -144,14 +140,16 @@ views:
     - type: markdown
       content: >-
         {% set t = state_attr('input_datetime.sport_jonas', 'timestamp') or 0 %}
+        {% set every = states('input_number.sport_jonas_interval') | int(0) or 7 %}
         {% set days = (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
-        {% if days < 7 %}✅ **Jonas:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ 7 - days }} {{ 'Tag' if 7 - days == 1 else 'Tagen' }}
+        {% if days < every %}✅ **Jonas:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ every - days }} {{ 'Tag' if every - days == 1 else 'Tagen' }}
         {% else %}⚠️ **Jonas:** Sport fällig, letztes Training vor {{ days }} Tagen
         {% endif %}
         <br>
         {% set t = state_attr('input_datetime.sport_lena', 'timestamp') or 0 %}
+        {% set every = states('input_number.sport_lena_interval') | int(0) or 7 %}
         {% set days = (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
-        {% if days < 7 %}✅ **Lena:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ 7 - days }} {{ 'Tag' if 7 - days == 1 else 'Tagen' }}
+        {% if days < every %}✅ **Lena:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ every - days }} {{ 'Tag' if every - days == 1 else 'Tagen' }}
         {% else %}⚠️ **Lena:** Sport fällig, letztes Training vor {{ days }} Tagen
         {% endif %}
     - type: tile
@@ -180,6 +178,13 @@ views:
         service: script.turn_on
         target:
           entity_id: script.mark_sport_lena
+    - type: entities
+      title: Intervall
+      entities:
+      - entity: input_number.sport_jonas_interval
+        name: Jonas
+      - entity: input_number.sport_lena_interval
+        name: Lena
 
   - type: grid
     title: Bäder
@@ -188,7 +193,8 @@ views:
       content: >-
         {% for name, helper in (('EG', 'input_datetime.bathroom_cleaned_eg'), ('1OG', 'input_datetime.bathroom_cleaned_1og'), ('2OG', 'input_datetime.bathroom_cleaned_2og')) %}
         {% set t = state_attr(helper, 'timestamp') or 0 %}
-        {% set left = 7 - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
+        {% set every = states(helper | replace('input_datetime', 'input_number') ~ '_interval') | int(0) or 7 %}
+        {% set left = every - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
         {% if left > 0 %}✅ **{{ name }}:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ left }} {{ 'Tag' if left == 1 else 'Tagen' }}
         {% else %}⚠️ **{{ name }}:** fällig{% if t > 0 %} (zuletzt am {{ t | timestamp_custom('%d.%m.') }}){% endif %}
         {% endif %}
@@ -233,6 +239,15 @@ views:
         service: script.turn_on
         target:
           entity_id: script.mark_bathroom_cleaned_2og
+    - type: entities
+      title: Intervall
+      entities:
+      - entity: input_number.bathroom_cleaned_eg_interval
+        name: EG
+      - entity: input_number.bathroom_cleaned_1og_interval
+        name: 1OG
+      - entity: input_number.bathroom_cleaned_2og_interval
+        name: 2OG
 
   - type: grid
     title: Saugroboter Wasser
@@ -241,7 +256,8 @@ views:
       content: >-
         {% for name, helper in (('EG', 'input_datetime.robot_water_refilled_eg'), ('1OG', 'input_datetime.robot_water_refilled_1og'), ('2OG', 'input_datetime.robot_water_refilled_2og')) %}
         {% set t = state_attr(helper, 'timestamp') or 0 %}
-        {% set left = 7 - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
+        {% set every = states(helper | replace('input_datetime', 'input_number') ~ '_interval') | int(0) or 7 %}
+        {% set left = every - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
         {% if left > 0 %}✅ **{{ name }}:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ left }} {{ 'Tag' if left == 1 else 'Tagen' }}
         {% else %}⚠️ **{{ name }}:** fällig{% if t > 0 %} (zuletzt am {{ t | timestamp_custom('%d.%m.') }}){% endif %}
         {% endif %}
@@ -286,6 +302,15 @@ views:
         service: script.turn_on
         target:
           entity_id: script.mark_robot_water_refilled_2og
+    - type: entities
+      title: Intervall
+      entities:
+      - entity: input_number.robot_water_refilled_eg_interval
+        name: EG
+      - entity: input_number.robot_water_refilled_1og_interval
+        name: 1OG
+      - entity: input_number.robot_water_refilled_2og_interval
+        name: 2OG
 
   - type: grid
     title: Bettwäsche
@@ -294,7 +319,8 @@ views:
       content: >-
         {% for name, helper in (('Schlafzimmer', 'input_datetime.bed_sheets_changed'),) %}
         {% set t = state_attr(helper, 'timestamp') or 0 %}
-        {% set left = 14 - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
+        {% set every = states(helper | replace('input_datetime', 'input_number') ~ '_interval') | int(0) or 14 %}
+        {% set left = every - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
         {% if left > 0 %}✅ **{{ name }}:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ left }} {{ 'Tag' if left == 1 else 'Tagen' }}
         {% else %}⚠️ **{{ name }}:** fällig{% if t > 0 %} (zuletzt am {{ t | timestamp_custom('%d.%m.') }}){% endif %}
         {% endif %}
@@ -313,3 +339,8 @@ views:
         service: script.turn_on
         target:
           entity_id: script.mark_bed_sheets_changed
+    - type: entities
+      title: Intervall
+      entities:
+      - entity: input_number.bed_sheets_changed_interval
+        name: Schlafzimmer

@@ -181,7 +181,7 @@ toggle_reminder_mute:
 
 toggle_wakeup_mute:
   alias: Toggle wake-up mute
-  description: Mutes the spoken wake-up time in the bedroom until after the next morning, or ends the
+  description: Mutes the spoken wake-up time in the bedroom for 8 hours, or ends the
     mute, and says which of the two happened. Called by a long press on the bedside button
     SW-DACH-SZ-Lichter-Aus. A mute ends by itself, see the automation "Wake-up mute ends by itself".
   icon: mdi:alarm-off
@@ -249,8 +249,7 @@ mark_meters_read:
 
 mark_sport_jonas:
   alias: Mark sport Jonas
-  description: Records that Jonas did sport, which silences Jonas's sport reminder for the next 7
-    days. Called by the dashboard button and the SW-Reminder-Sport-Jonas button.
+  description: Records that Jonas did sport, which silences Jonas's sport reminder for the configured interval. Called by the dashboard button and the SW-Reminder-Sport-Jonas button.
   sequence:
   - action: input_datetime.set_datetime
     target:
@@ -265,8 +264,7 @@ mark_sport_jonas:
 
 mark_sport_lena:
   alias: Mark sport Lena
-  description: Records that Lena did sport, which silences Lena's sport reminder for the next 7
-    days. Called by the dashboard button and the SW-Reminder-Sport-Lena button.
+  description: Records that Lena did sport, which silences Lena's sport reminder for the configured interval. Called by the dashboard button and the SW-Reminder-Sport-Lena button.
   sequence:
   - action: input_datetime.set_datetime
     target:
@@ -282,7 +280,7 @@ mark_sport_lena:
 mark_bathroom_cleaned_eg:
   alias: Mark bathroom cleaned EG
   description: Records that the EG bathroom was cleaned, which silences its part of the household
-    reminder for the next 7 days. Called by the dashboard button and the SW-Reminder-Bad-EG button.
+    reminder for the configured interval. Called by the dashboard button and the SW-Reminder-Bad-EG button.
   sequence:
   - action: input_datetime.set_datetime
     target:
@@ -298,7 +296,7 @@ mark_bathroom_cleaned_eg:
 mark_bathroom_cleaned_1og:
   alias: Mark bathroom cleaned 1OG
   description: Records that the 1OG bathroom was cleaned, which silences its part of the household
-    reminder for the next 7 days. Called by the dashboard button and the SW-Reminder-Bad-1OG button.
+    reminder for the configured interval. Called by the dashboard button and the SW-Reminder-Bad-1OG button.
   sequence:
   - action: input_datetime.set_datetime
     target:
@@ -314,7 +312,7 @@ mark_bathroom_cleaned_1og:
 mark_bathroom_cleaned_2og:
   alias: Mark bathroom cleaned 2OG
   description: Records that the 2OG bathroom was cleaned, which silences its part of the household
-    reminder for the next 7 days. Called by the dashboard button and the SW-Reminder-Bad-2OG button.
+    reminder for the configured interval. Called by the dashboard button and the SW-Reminder-Bad-2OG button.
   sequence:
   - action: input_datetime.set_datetime
     target:
@@ -330,7 +328,7 @@ mark_bathroom_cleaned_2og:
 mark_robot_water_refilled_eg:
   alias: Mark robot water refilled EG
   description: Records that the EG vacuum robot got fresh water, which silences its part of the
-    household reminder for the next 7 days. Called by the dashboard button and the
+    household reminder for the configured interval. Called by the dashboard button and the
     SW-Reminder-Saugroboter-EG button.
   sequence:
   - action: input_datetime.set_datetime
@@ -347,7 +345,7 @@ mark_robot_water_refilled_eg:
 mark_robot_water_refilled_1og:
   alias: Mark robot water refilled 1OG
   description: Records that the 1OG vacuum robot got fresh water, which silences its part of the
-    household reminder for the next 7 days. Called by the dashboard button and the
+    household reminder for the configured interval. Called by the dashboard button and the
     SW-Reminder-Saugroboter-1OG button.
   sequence:
   - action: input_datetime.set_datetime
@@ -364,7 +362,7 @@ mark_robot_water_refilled_1og:
 mark_robot_water_refilled_2og:
   alias: Mark robot water refilled 2OG
   description: Records that the 2OG vacuum robot got fresh water, which silences its part of the
-    household reminder for the next 7 days. Called by the dashboard button and the
+    household reminder for the configured interval. Called by the dashboard button and the
     SW-Reminder-Saugroboter-2OG button.
   sequence:
   - action: input_datetime.set_datetime
@@ -381,7 +379,7 @@ mark_robot_water_refilled_2og:
 mark_bed_sheets_changed:
   alias: Mark bed sheets changed
   description: Records that the bedroom bed sheets were changed, which silences its part of the
-    household reminder for the next 14 days. Called by the dashboard button and the
+    household reminder for the configured interval. Called by the dashboard button and the
     SW-Reminder-Bettwaesche button.
   sequence:
   - action: input_datetime.set_datetime

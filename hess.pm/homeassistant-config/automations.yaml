@@ -755,8 +755,9 @@
     skipped. The odd minutes keep clear of the trash reminder (10 past) and of alarms people set on
     the hour.
     Each entry names the input_datetime that its mark script sets and how often it is due: a number
-    of calendar days since the last time, "week" (from Monday) or "month" (from the 1st). Whatever
-    is missed stays due every evening until done.
+    of calendar days since the last time, "week" (from Monday) or "month" (from the 1st). Where an
+    interval helper is named, its number of days replaces "every" unless it is 0 or unavailable.
+    Whatever is missed stays due every evening until done.
   triggers:
   - trigger: time
     at:
@@ -773,24 +774,31 @@
   variables:
     chores:
     - last_done: input_datetime.bathroom_cleaned_eg
+      interval: input_number.bathroom_cleaned_eg_interval
       every: 7
       task: das Bad im Erdgeschoss putzen
     - last_done: input_datetime.bathroom_cleaned_1og
+      interval: input_number.bathroom_cleaned_1og_interval
       every: 7
       task: das Bad im ersten Obergeschoss putzen
     - last_done: input_datetime.bathroom_cleaned_2og
+      interval: input_number.bathroom_cleaned_2og_interval
       every: 7
       task: das Bad im zweiten Obergeschoss putzen
     - last_done: input_datetime.robot_water_refilled_eg
+      interval: input_number.robot_water_refilled_eg_interval
       every: 7
       task: beim Saugroboter im Erdgeschoss Wasser nachfüllen
     - last_done: input_datetime.robot_water_refilled_1og
+      interval: input_number.robot_water_refilled_1og_interval
       every: 7
       task: beim Saugroboter im ersten Obergeschoss Wasser nachfüllen
     - last_done: input_datetime.robot_water_refilled_2og
+      interval: input_number.robot_water_refilled_2og_interval
       every: 7
       task: beim Saugroboter im zweiten Obergeschoss Wasser nachfüllen
     - last_done: input_datetime.bed_sheets_changed
+      interval: input_number.bed_sheets_changed_interval
       every: 14
       task: das Bett im Schlafzimmer frisch beziehen
     - last_done: input_datetime.cat_litter_changed
@@ -801,8 +809,12 @@
       task: die Zählerstände ablesen
     sport:
     - last_done: input_datetime.sport_jonas
+      interval: input_number.sport_jonas_interval
+      every: 7
       name: Jonas
     - last_done: input_datetime.sport_lena
+      interval: input_number.sport_lena_interval
+      every: 7
       name: Lena
     message: >-
       {% set today = now().date() %}
@@ -811,13 +823,13 @@
       {% set last = as_datetime(state_attr(c.last_done, 'timestamp') or 0).astimezone(now().tzinfo).date() %}
       {% if c.every == 'week' %}{% set due = last < today - timedelta(days=today.weekday()) %}
       {% elif c.every == 'month' %}{% set due = last < today.replace(day=1) %}
-      {% else %}{% set due = (today - last).days >= c.every %}
+      {% else %}{% set due = (today - last).days >= (states(c.interval) | int(0) or c.every) %}
       {% endif %}
       {% if due %}{% set ns.tasks = ns.tasks + [c.task] %}{% endif %}
       {% endfor %}
       {% for p in sport %}
       {% set days = (today - as_datetime(state_attr(p.last_done, 'timestamp') or 0).astimezone(now().tzinfo).date()).days %}
-      {% if days >= 7 %}{% set ns.sport = ns.sport ~ ' ' ~ p.name ~ ', Zeit für Sport: dein letztes Training ist ' ~ days ~ ' Tage her.' %}{% endif %}
+      {% if days >= (states(p.interval) | int(0) or p.every) %}{% set ns.sport = ns.sport ~ ' ' ~ p.name ~ ', Zeit für Sport: dein letztes Training ist ' ~ days ~ ' Tage her.' %}{% endif %}
       {% endfor %}
       {% set t = ns.tasks %}
       {% set chores_text = '' if not t else 'Bitte ' ~ (t[0] if t | count == 1 else t[:-1] | join(', ') ~ ' und ' ~ t[-1]) ~ '.' %}
@@ -890,45 +902,45 @@
   alias: Wake-up mute ends by itself
   description: >-
     Keeps a mute of the bedroom wake-up announcement (input_boolean.wakeup_muted) temporary, so a
-    forgotten one cannot make anybody oversleep for days. Muting sets
-    input_datetime.wakeup_muted_until to the next 14:00, after the last announcement of any day, so a
-    mute set in the evening or in the morning covers exactly one morning. At that time the mute is
-    switched off; moving the time extends or shortens it, and a time in the past ends it at once. A
-    restart of Home Assistant ends a mute that ran out meanwhile.
+    forgotten one cannot make anybody oversleep for days. Muting starts timer.wakeup_mute, and the
+    mute is switched off when it runs out. Ending the mute early cancels the timer. A restart of Home
+    Assistant ends a mute whose timer ran out meanwhile.
   triggers:
   - trigger: state
     entity_id: input_boolean.wakeup_muted
     from: 'off'
     to: 'on'
     id: muted
-  - trigger: time
-    at: input_datetime.wakeup_muted_until
   - trigger: state
-    entity_id: input_datetime.wakeup_muted_until
-    to:
+    entity_id: input_boolean.wakeup_muted
+    from: 'on'
+    to: 'off'
+    id: unmuted
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.wakeup_mute
   - trigger: homeassistant
     event: start
-  conditions:
-  - condition: state
-    entity_id: input_boolean.wakeup_muted
-    state: 'on'
   actions:
   - choose:
     - conditions:
       - condition: trigger
         id: muted
       sequence:
-      - action: input_datetime.set_datetime
+      - action: timer.start
         target:
-          entity_id: input_datetime.wakeup_muted_until
-        data:
-          timestamp: >-
-            {% set end = today_at('14:00') %}
-            {{ (end if now() < end else end + timedelta(days=1)).timestamp() }}
+          entity_id: timer.wakeup_mute
+    - conditions:
+      - condition: trigger
+        id: unmuted
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.wakeup_mute
     - conditions:
       - condition: template
-        value_template: >-
-          {{ (state_attr('input_datetime.wakeup_muted_until', 'timestamp') or 0) <= now().timestamp() }}
+        value_template: "{{ not is_state('timer.wakeup_mute', 'active') }}"
       sequence:
       - action: input_boolean.turn_off
         target:

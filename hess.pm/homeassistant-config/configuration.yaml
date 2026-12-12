@@ -96,6 +96,82 @@ rest_command:
     timeout: 10
 
 input_number:
+  # Days between two reminders of a chore, editable on the Haushalt dashboard. Only for chores counted
+  # from the last time; the cat litter follows the calendar week and the meters the month. No initial:
+  # so a value set in the UI survives a restart. A fresh install starts at 0, which means the default
+  # (14 for the bed sheets, 7 for the rest) that the household reminder and the dashboard fall back to.
+  bathroom_cleaned_eg_interval:
+    name: Bad EG putzen alle
+    icon: mdi:shower-head
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
+  bathroom_cleaned_1og_interval:
+    name: Bad 1OG putzen alle
+    icon: mdi:shower-head
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
+  bathroom_cleaned_2og_interval:
+    name: Bad 2OG putzen alle
+    icon: mdi:shower-head
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
+  robot_water_refilled_eg_interval:
+    name: Saugroboter EG Wasser alle
+    icon: mdi:robot-vacuum
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
+  robot_water_refilled_1og_interval:
+    name: Saugroboter 1OG Wasser alle
+    icon: mdi:robot-vacuum
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
+  robot_water_refilled_2og_interval:
+    name: Saugroboter 2OG Wasser alle
+    icon: mdi:robot-vacuum
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
+  bed_sheets_changed_interval:
+    name: Bett frisch beziehen alle
+    icon: mdi:bed
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
+  sport_jonas_interval:
+    name: Sport Jonas alle
+    icon: mdi:run
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
+  sport_lena_interval:
+    name: Sport Lena alle
+    icon: mdi:run
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: Tage
+    mode: box
   # Timings for the cat escape alarm. Both omit initial: so a value set in the UI survives a
   # restart; on a fresh install they start at their minimum and have to be set once.
   katzenalarm_verzoegerung:
@@ -216,7 +292,7 @@ input_boolean:
     icon: mdi:bell-off
 
   # Silences the spoken wake-up time in the bedroom, independent of the household reminders. Checked
-  # in both wake-up automations; switched off again at input_datetime.wakeup_muted_until. No
+  # in both wake-up automations; switched off again when timer.wakeup_mute runs out. No
   # initial: so a mute set in the evening survives a restart during the night.
   wakeup_muted:
     name: Weckruf stumm
@@ -323,15 +399,16 @@ input_datetime:
     icon: mdi:bell-sleep
     has_date: true
     has_time: true
-  # When the wake-up announcement speaks again. Set to the next 14:00 whenever it is muted, which is
-  # after the last announcement of any day, and editable for holidays.
-  wakeup_muted_until:
-    name: Weckruf stumm bis
-    icon: mdi:alarm-snooze
-    has_date: true
-    has_time: true
 
 timer:
+  # How long a mute of the wake-up announcement lasts. Announcements run 08:45 to 10:45 on weekdays and
+  # 10:00 to 13:00 at weekends, so a mute set in the evening ends before them and only one set during
+  # the night or in the morning silences them. restore: true keeps it running across an HA restart.
+  wakeup_mute:
+    name: Weckruf stumm Timer
+    icon: mdi:alarm-snooze
+    duration: '08:00:00'
+    restore: true
   # Run-on of the 1OG bathroom fan after both lights went off. A timer instead of a template "for"
   # because restore: true carries a running run-on across an HA restart.
   badezimmer_luefter_nachlauf:
