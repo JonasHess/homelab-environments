@@ -29,6 +29,29 @@ views:
       - entity: input_datetime.reminders_muted_until
         name: Stumm bis
 
+  # Mutes only the spoken wake-up time in the bedroom; ends by itself at the time below.
+  - type: grid
+    title: Weckruf Schlafzimmer
+    cards:
+    - type: markdown
+      content: >-
+        {% if is_state('input_boolean.wakeup_muted', 'on') %}🔇 **Stumm** bis {{ (state_attr('input_datetime.wakeup_muted_until', 'timestamp') or 0) | timestamp_custom('%d.%m. um %H:%M') }}
+        {% else %}⏰ Der Weckruf ist an
+        {% endif %}
+    - type: tile
+      entity: input_boolean.wakeup_muted
+      name: Weckruf stumm
+      icon: mdi:alarm-off
+      color: red
+      grid_options:
+        columns: full
+      tap_action:
+        action: toggle
+    - type: entities
+      entities:
+      - entity: input_datetime.wakeup_muted_until
+        name: Stumm bis
+
   # Each chore: one status line in plain German, then one full-width button. The buttons hide
   # their state, because a script's state is only "Off" and says nothing about the chore.
   - type: grid

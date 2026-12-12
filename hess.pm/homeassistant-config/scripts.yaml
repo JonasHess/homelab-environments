@@ -169,6 +169,25 @@ toggle_reminder_mute:
         entity_id: input_boolean.reminders_muted
   mode: single
 
+toggle_wakeup_mute:
+  alias: Toggle wake-up mute
+  description: Mutes the spoken wake-up time in the bedroom until after the next morning, or ends the
+    mute, and says which of the two happened. Called by a long press on the bedside button
+    SW-DACH-SZ-Lichter-Aus. A mute ends by itself, see the automation "Wake-up mute ends by itself".
+  icon: mdi:alarm-off
+  sequence:
+  - variables:
+      was_muted: "{{ is_state('input_boolean.wakeup_muted', 'on') }}"
+  - action: "input_boolean.turn_{{ 'off' if was_muted else 'on' }}"
+    target:
+      entity_id: input_boolean.wakeup_muted
+  - action: notify.alexa_media_schlafzimmer
+    data:
+      message: "{{ 'Der Weckruf ist wieder an.' if was_muted else 'Der Weckruf ist stumm.' }}"
+    note: Only on the bedroom Echo at its current volume, because it is pressed at bedtime. Spoken
+      also while the household reminders are muted, as the button itself gives no feedback.
+  mode: single
+
 mark_trash_put_out:
   alias: Mark trash put out
   description: Records that the bins are outside, which silences tonight's remaining trash

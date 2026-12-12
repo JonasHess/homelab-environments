@@ -215,6 +215,13 @@ input_boolean:
     name: Erinnerungen stumm
     icon: mdi:bell-off
 
+  # Silences the spoken wake-up time in the bedroom, independent of the household reminders. Checked
+  # in both wake-up automations; switched off again at input_datetime.wakeup_muted_until. No
+  # initial: so a mute set in the evening survives a restart during the night.
+  wakeup_muted:
+    name: Weckruf stumm
+    icon: mdi:alarm-off
+
 input_select:
   # Station the bathroom radio script plays. Each option is spoken to the Echo as "Spiele <option>",
   # so it must be a name Alexa recognises in German. No initial: so the last selection survives a
@@ -314,6 +321,13 @@ input_datetime:
   reminders_muted_until:
     name: Erinnerungen stumm bis
     icon: mdi:bell-sleep
+    has_date: true
+    has_time: true
+  # When the wake-up announcement speaks again. Set to the next 14:00 whenever it is muted, which is
+  # after the last announcement of any day, and editable for holidays.
+  wakeup_muted_until:
+    name: Weckruf stumm bis
+    icon: mdi:alarm-snooze
     has_date: true
     has_time: true
 

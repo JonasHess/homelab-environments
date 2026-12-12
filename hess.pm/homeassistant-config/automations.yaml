@@ -97,6 +97,9 @@
   - condition: state
     entity_id: binary_sensor.m09_presence
     state: 'on'
+  - condition: template
+    value_template: "{{ not is_state('input_boolean.wakeup_muted', 'on') }}"
+    note: Only an explicit mute silences the announcement; a missing or unknown helper does not.
   actions:
   - variables:
       previous_volume: "{{ state_attr('media_player.schlafzimmer', 'volume_level') | float(0.5) }}"
@@ -104,7 +107,7 @@
     target:
       entity_id: media_player.schlafzimmer
     data:
-      volume_level: "{{ 1.0 if now().strftime('%H:%M') >= '10:00' else 0.5 }}"
+      volume_level: "{{ 1.0 if now().strftime('%H:%M') >= '09:30' else 0.5 }}"
   - action: notify.alexa_media_schlafzimmer
     data:
       message: "Es ist {{ now().strftime('%H:%M') }} Uhr."
@@ -135,6 +138,9 @@
   - condition: state
     entity_id: binary_sensor.m09_presence
     state: 'on'
+  - condition: template
+    value_template: "{{ not is_state('input_boolean.wakeup_muted', 'on') }}"
+    note: Only an explicit mute silences the announcement; a missing or unknown helper does not.
   actions:
   - variables:
       previous_volume: "{{ state_attr('media_player.schlafzimmer', 'volume_level') | float(0.5) }}"
@@ -908,4 +914,53 @@
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.reminders_muted
+  mode: queued
+
+- id: '1793400000003'
+  alias: Wake-up mute ends by itself
+  description: >-
+    Keeps a mute of the bedroom wake-up announcement (input_boolean.wakeup_muted) temporary, so a
+    forgotten one cannot make anybody oversleep for days. Muting sets
+    input_datetime.wakeup_muted_until to the next 14:00, after the last announcement of any day, so a
+    mute set in the evening or in the morning covers exactly one morning. At that time the mute is
+    switched off; moving the time extends or shortens it, and a time in the past ends it at once. A
+    restart of Home Assistant ends a mute that ran out meanwhile.
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.wakeup_muted
+    from: 'off'
+    to: 'on'
+    id: muted
+  - trigger: time
+    at: input_datetime.wakeup_muted_until
+  - trigger: state
+    entity_id: input_datetime.wakeup_muted_until
+    to:
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: state
+    entity_id: input_boolean.wakeup_muted
+    state: 'on'
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: muted
+      sequence:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.wakeup_muted_until
+        data:
+          timestamp: >-
+            {% set end = today_at('14:00') %}
+            {{ (end if now() < end else end + timedelta(days=1)).timestamp() }}
+    - conditions:
+      - condition: template
+        value_template: >-
+          {{ (state_attr('input_datetime.wakeup_muted_until', 'timestamp') or 0) <= now().timestamp() }}
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.wakeup_muted
   mode: queued
