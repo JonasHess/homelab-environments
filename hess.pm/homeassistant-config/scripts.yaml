@@ -143,8 +143,8 @@ reminder_bell:
 
 toggle_reminder_mute:
   alias: Toggle reminder mute
-  description: Mutes all spoken household reminders, or ends the mute, and says which of the two
-    happened. Called by a long press on any reminder button (not the cat alarm button). A mute ends
+  description: Mutes all spoken household reminders, confirmed by a short chime, or ends the mute,
+    confirmed by a spoken message. Called by a long press on any reminder button (not the cat alarm button). A mute ends
     by itself, see the automation "Reminder mute ends by itself".
   icon: mdi:bell-off
   sequence:
@@ -160,13 +160,23 @@ toggle_reminder_mute:
       data:
         message: Alle Erinnerungen sind wieder an.
     else:
-    - action: script.reminder_announcement
-      data:
-        message: Alle Erinnerungen sind jetzt stumm.
-      note: Must come before the mute, which would silence this confirmation too.
     - action: input_boolean.turn_on
       target:
         entity_id: input_boolean.reminders_muted
+    - action: media_player.play_media
+      target:
+        entity_id:
+        - media_player.schlafzimmer
+        - media_player.buero
+        - media_player.badezimmer
+        - media_player.kueche
+        - media_player.alexa_studio
+        - media_player.wohnzimmer_tv
+      data:
+        media_content_type: sound
+        media_content_id: amzn_sfx_doorbell_chime_01
+      note: A different sound than the reminder bell, so the two cannot be confused. Comes after the
+        mute, so a failing Echo cannot prevent it.
   mode: single
 
 toggle_wakeup_mute:
