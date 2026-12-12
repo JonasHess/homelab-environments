@@ -402,12 +402,12 @@ input_datetime:
 
 timer:
   # How long a mute of the wake-up announcement lasts. Announcements run 08:45 to 10:45 on weekdays and
-  # 10:00 to 13:00 at weekends, so a mute set in the evening ends before them and only one set during
-  # the night or in the morning silences them. restore: true keeps it running across an HA restart.
+  # 10:00 to 13:00 at weekends: a mute set at bedtime (from 23:00) covers all of them, and one set in
+  # the morning ends before the next morning. restore: true keeps it running across an HA restart.
   wakeup_mute:
     name: Weckruf stumm Timer
     icon: mdi:alarm-snooze
-    duration: '08:00:00'
+    duration: '14:00:00'
     restore: true
   # Run-on of the 1OG bathroom fan after both lights went off. A timer instead of a template "for"
   # because restore: true carries a running run-on across an HA restart.

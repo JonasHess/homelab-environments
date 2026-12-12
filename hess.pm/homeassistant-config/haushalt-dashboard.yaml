@@ -29,7 +29,7 @@ views:
       - entity: input_datetime.reminders_muted_until
         name: Stumm bis
 
-  # Mutes only the spoken wake-up time in the bedroom; ends by itself after 8 hours.
+  # Mutes only the spoken wake-up time in the bedroom; ends by itself after 14 hours.
   - type: grid
     title: Weckruf Schlafzimmer
     cards:

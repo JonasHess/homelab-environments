@@ -181,7 +181,7 @@ toggle_reminder_mute:
 
 toggle_wakeup_mute:
   alias: Toggle wake-up mute
-  description: Mutes the spoken wake-up time in the bedroom for 8 hours, or ends the
+  description: Mutes the spoken wake-up time in the bedroom for 14 hours, or ends the
     mute, and says which of the two happened. Called by a long press on the bedside button
     SW-DACH-SZ-Lichter-Aus. A mute ends by itself, see the automation "Wake-up mute ends by itself".
   icon: mdi:alarm-off
