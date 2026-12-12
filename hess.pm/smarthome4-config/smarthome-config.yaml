@@ -423,6 +423,12 @@ smartHome:
       labelRegex: Badezimmer Dach__DimmerSwitch__01__night__.*
   # Reminder buttons: each script stamps its chore as done now (see the Haushalt dashboard in HA).
   - type: Script
+    id: script_toggle_reminder_mute
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.toggle_reminder_mute
+  - type: Script
     id: script_mark_trash_put_out
     lookups:
     - type: staticEntity
@@ -452,6 +458,48 @@ smartHome:
     - type: staticEntity
       entityRefs:
       - script.mark_sport_lena
+  - type: Script
+    id: script_mark_bathroom_cleaned_eg
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.mark_bathroom_cleaned_eg
+  - type: Script
+    id: script_mark_bathroom_cleaned_1og
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.mark_bathroom_cleaned_1og
+  - type: Script
+    id: script_mark_bathroom_cleaned_2og
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.mark_bathroom_cleaned_2og
+  - type: Script
+    id: script_mark_robot_water_refilled_eg
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.mark_robot_water_refilled_eg
+  - type: Script
+    id: script_mark_robot_water_refilled_1og
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.mark_robot_water_refilled_1og
+  - type: Script
+    id: script_mark_robot_water_refilled_2og
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.mark_robot_water_refilled_2og
+  - type: Script
+    id: script_mark_bed_sheets_changed
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.mark_bed_sheets_changed
   - type: Script
     id: script_katzenalarm_pausieren
     lookups:
@@ -1306,8 +1354,9 @@ smartHome:
           condition: bedtime_dim
       homeAssistantResources:
       - light_badezimmer_dach
-  # Sonoff SNZB-01P reminder buttons: a single press marks the chore as done in Home Assistant.
-  # TriggersOnly sets no manual lock and keeps no scene cycle; double and long press are unused.
+  # Sonoff SNZB-01P reminder buttons: a single press marks the chore as done in Home Assistant,
+  # a long press on any of them mutes or unmutes all spoken reminders. TriggersOnly sets no manual
+  # lock and keeps no scene cycle; the double press is unused.
   - name: Reminder Muell
     type: SonoffSNZB01P
     devices:
@@ -1320,6 +1369,10 @@ smartHome:
         sequences:
         - homeAssistantResources:
           - script_mark_trash_put_out
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
   - name: Reminder Katzenstreu
     type: SonoffSNZB01P
     devices:
@@ -1332,6 +1385,10 @@ smartHome:
         sequences:
         - homeAssistantResources:
           - script_mark_cat_litter_changed
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
   - name: Reminder Zaehlerstaende
     type: SonoffSNZB01P
     devices:
@@ -1344,6 +1401,10 @@ smartHome:
         sequences:
         - homeAssistantResources:
           - script_mark_meters_read
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
   - name: Reminder Sport Jonas
     type: SonoffSNZB01P
     devices:
@@ -1356,6 +1417,10 @@ smartHome:
         sequences:
         - homeAssistantResources:
           - script_mark_sport_jonas
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
   - name: Reminder Sport Lena
     type: SonoffSNZB01P
     devices:
@@ -1368,6 +1433,122 @@ smartHome:
         sequences:
         - homeAssistantResources:
           - script_mark_sport_lena
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
+  - name: Reminder Bad EG
+    type: SonoffSNZB01P
+    devices:
+    - SW-Reminder-Bad-EG
+    groups:
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: SONOFF_SNZB_01P_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_mark_bathroom_cleaned_eg
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
+  - name: Reminder Bad 1OG
+    type: SonoffSNZB01P
+    devices:
+    - SW-Reminder-Bad-1OG
+    groups:
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: SONOFF_SNZB_01P_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_mark_bathroom_cleaned_1og
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
+  - name: Reminder Bad 2OG
+    type: SonoffSNZB01P
+    devices:
+    - SW-Reminder-Bad-2OG
+    groups:
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: SONOFF_SNZB_01P_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_mark_bathroom_cleaned_2og
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
+  - name: Reminder Saugroboter EG
+    type: SonoffSNZB01P
+    devices:
+    - SW-Reminder-Saugroboter-EG
+    groups:
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: SONOFF_SNZB_01P_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_mark_robot_water_refilled_eg
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
+  - name: Reminder Saugroboter 1OG
+    type: SonoffSNZB01P
+    devices:
+    - SW-Reminder-Saugroboter-1OG
+    groups:
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: SONOFF_SNZB_01P_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_mark_robot_water_refilled_1og
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
+  - name: Reminder Saugroboter 2OG
+    type: SonoffSNZB01P
+    devices:
+    - SW-Reminder-Saugroboter-2OG
+    groups:
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: SONOFF_SNZB_01P_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_mark_robot_water_refilled_2og
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
+  - name: Reminder Bettwaesche
+    type: SonoffSNZB01P
+    devices:
+    - SW-Reminder-Bettwaesche
+    groups:
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: SONOFF_SNZB_01P_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_mark_bed_sheets_changed
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_reminder_mute
   # Pauses the cat escape alarm for 30 minutes; a second press starts the 30 minutes over.
   - name: Reminder Katzenalarm
     type: SonoffSNZB01P
