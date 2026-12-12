@@ -1398,6 +1398,29 @@ smartHome:
         sequences:
         - homeAssistantResources:
           - script_computer_starten
+  # Bedside button for going to sleep: a single press turns off all lights on the 2OG. Each room keeps
+  # its own off-lock, so the bedroom stays dark while the way to the bathroom lights up again after
+  # 30 s. After 21:00 it arms bedtime, like the bedroom Hue dimmers.
+  - name: Dach Schlafzimmer Lichter Aus
+    type: SonoffSNZB01P
+    devices:
+    - SW-DACH-SZ-Lichter-Aus
+    groups:
+    - position: '1'
+      profile: SonoffSNZB01PLightsOff
+      triggers:
+      - trigger: SONOFF_SNZB_01P_SINGLE
+        setVariables:
+        - id: bedtime
+          value: true
+          condition: bedtime_arm_window
+      homeAssistantResources:
+      - light_schlafzimmer
+      - light_buero_jonas
+      - light_dach
+      - light_treppe_dach
+      - light_garderobe_dach
+      - light_badezimmer_dach
   # Living room button: single press switches the RTX5080 gaming PC on (through its NanoKVM).
   - name: EG Wohnzimmer GamingPC
     type: SonoffSNZB01P
