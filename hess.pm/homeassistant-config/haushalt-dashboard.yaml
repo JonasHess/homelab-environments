@@ -6,6 +6,29 @@ views:
   type: sections
   sections:
 
+  # Mutes every spoken reminder and button confirmation; ends by itself at the time below.
+  - type: grid
+    title: Erinnerungen
+    cards:
+    - type: markdown
+      content: >-
+        {% if is_state('input_boolean.reminders_muted', 'on') %}🔇 **Stumm** bis {{ (state_attr('input_datetime.reminders_muted_until', 'timestamp') or 0) | timestamp_custom('%d.%m. um %H:%M') }}
+        {% else %}🔔 Erinnerungen werden angesagt
+        {% endif %}
+    - type: tile
+      entity: input_boolean.reminders_muted
+      name: Erinnerungen stumm
+      icon: mdi:bell-off
+      color: red
+      grid_options:
+        columns: full
+      tap_action:
+        action: toggle
+    - type: entities
+      entities:
+      - entity: input_datetime.reminders_muted_until
+        name: Stumm bis
+
   # Each chore: one status line in plain German, then one full-width button. The buttons hide
   # their state, because a script's state is only "Off" and says nothing about the chore.
   - type: grid
@@ -134,3 +157,136 @@ views:
         service: script.turn_on
         target:
           entity_id: script.mark_sport_lena
+
+  - type: grid
+    title: Bäder
+    cards:
+    - type: markdown
+      content: >-
+        {% for name, helper in (('EG', 'input_datetime.bathroom_cleaned_eg'), ('1OG', 'input_datetime.bathroom_cleaned_1og'), ('2OG', 'input_datetime.bathroom_cleaned_2og')) %}
+        {% set t = state_attr(helper, 'timestamp') or 0 %}
+        {% set left = 7 - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
+        {% if left > 0 %}✅ **{{ name }}:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ left }} {{ 'Tag' if left == 1 else 'Tagen' }}
+        {% else %}⚠️ **{{ name }}:** fällig{% if t > 0 %} (zuletzt am {{ t | timestamp_custom('%d.%m.') }}){% endif %}
+        {% endif %}
+        {% if not loop.last %}<br>{% endif %}
+        {% endfor %}
+    - type: tile
+      entity: script.mark_bathroom_cleaned_eg
+      name: Bad EG geputzt
+      icon: mdi:shower-head
+      color: green
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: call-service
+        service: script.turn_on
+        target:
+          entity_id: script.mark_bathroom_cleaned_eg
+    - type: tile
+      entity: script.mark_bathroom_cleaned_1og
+      name: Bad 1OG geputzt
+      icon: mdi:shower-head
+      color: green
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: call-service
+        service: script.turn_on
+        target:
+          entity_id: script.mark_bathroom_cleaned_1og
+    - type: tile
+      entity: script.mark_bathroom_cleaned_2og
+      name: Bad 2OG geputzt
+      icon: mdi:shower-head
+      color: green
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: call-service
+        service: script.turn_on
+        target:
+          entity_id: script.mark_bathroom_cleaned_2og
+
+  - type: grid
+    title: Saugroboter Wasser
+    cards:
+    - type: markdown
+      content: >-
+        {% for name, helper in (('EG', 'input_datetime.robot_water_refilled_eg'), ('1OG', 'input_datetime.robot_water_refilled_1og'), ('2OG', 'input_datetime.robot_water_refilled_2og')) %}
+        {% set t = state_attr(helper, 'timestamp') or 0 %}
+        {% set left = 7 - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
+        {% if left > 0 %}✅ **{{ name }}:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ left }} {{ 'Tag' if left == 1 else 'Tagen' }}
+        {% else %}⚠️ **{{ name }}:** fällig{% if t > 0 %} (zuletzt am {{ t | timestamp_custom('%d.%m.') }}){% endif %}
+        {% endif %}
+        {% if not loop.last %}<br>{% endif %}
+        {% endfor %}
+    - type: tile
+      entity: script.mark_robot_water_refilled_eg
+      name: Wasser EG nachgefüllt
+      icon: mdi:robot-vacuum
+      color: green
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: call-service
+        service: script.turn_on
+        target:
+          entity_id: script.mark_robot_water_refilled_eg
+    - type: tile
+      entity: script.mark_robot_water_refilled_1og
+      name: Wasser 1OG nachgefüllt
+      icon: mdi:robot-vacuum
+      color: green
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: call-service
+        service: script.turn_on
+        target:
+          entity_id: script.mark_robot_water_refilled_1og
+    - type: tile
+      entity: script.mark_robot_water_refilled_2og
+      name: Wasser 2OG nachgefüllt
+      icon: mdi:robot-vacuum
+      color: green
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: call-service
+        service: script.turn_on
+        target:
+          entity_id: script.mark_robot_water_refilled_2og
+
+  - type: grid
+    title: Bettwäsche
+    cards:
+    - type: markdown
+      content: >-
+        {% for name, helper in (('Schlafzimmer', 'input_datetime.bed_sheets_changed'),) %}
+        {% set t = state_attr(helper, 'timestamp') or 0 %}
+        {% set left = 14 - (now().date() - as_datetime(t).astimezone(now().tzinfo).date()).days %}
+        {% if left > 0 %}✅ **{{ name }}:** zuletzt am {{ t | timestamp_custom('%d.%m.') }}, wieder fällig in {{ left }} {{ 'Tag' if left == 1 else 'Tagen' }}
+        {% else %}⚠️ **{{ name }}:** fällig{% if t > 0 %} (zuletzt am {{ t | timestamp_custom('%d.%m.') }}){% endif %}
+        {% endif %}
+        {% if not loop.last %}<br>{% endif %}
+        {% endfor %}
+    - type: tile
+      entity: script.mark_bed_sheets_changed
+      name: Bett frisch bezogen
+      icon: mdi:bed
+      color: green
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: call-service
+        service: script.turn_on
+        target:
+          entity_id: script.mark_bed_sheets_changed

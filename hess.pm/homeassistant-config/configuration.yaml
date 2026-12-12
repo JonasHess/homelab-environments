@@ -208,6 +208,13 @@ input_boolean:
     name: Weihnachtsbaum Zeitplan
     icon: mdi:calendar-clock
 
+  # Silences every spoken household reminder and button confirmation, e.g. while guests are over.
+  # Checked in script.reminder_announcement; switched off again at input_datetime.reminders_muted_until.
+  # No initial: so a mute survives a restart.
+  reminders_muted:
+    name: Erinnerungen stumm
+    icon: mdi:bell-off
+
 input_select:
   # Station the bathroom radio script plays. Each option is spoken to the Echo as "Spiele <option>",
   # so it must be a name Alexa recognises in German. No initial: so the last selection survives a
@@ -254,6 +261,41 @@ input_datetime:
     icon: mdi:run
     has_date: true
     has_time: true
+  bathroom_cleaned_eg:
+    name: Bathroom cleaned EG
+    icon: mdi:shower-head
+    has_date: true
+    has_time: true
+  bathroom_cleaned_1og:
+    name: Bathroom cleaned 1OG
+    icon: mdi:shower-head
+    has_date: true
+    has_time: true
+  bathroom_cleaned_2og:
+    name: Bathroom cleaned 2OG
+    icon: mdi:shower-head
+    has_date: true
+    has_time: true
+  robot_water_refilled_eg:
+    name: Robot water refilled EG
+    icon: mdi:robot-vacuum
+    has_date: true
+    has_time: true
+  robot_water_refilled_1og:
+    name: Robot water refilled 1OG
+    icon: mdi:robot-vacuum
+    has_date: true
+    has_time: true
+  robot_water_refilled_2og:
+    name: Robot water refilled 2OG
+    icon: mdi:robot-vacuum
+    has_date: true
+    has_time: true
+  bed_sheets_changed:
+    name: Bed sheets changed
+    icon: mdi:bed
+    has_date: true
+    has_time: true
   # Daily on and off time of the Christmas tree. No initial: so times set in the UI survive a
   # restart; on a fresh install both start at 00:00 and have to be set once (intended: 15:00 and
   # 00:00). The schedule does nothing while both are equal.
@@ -266,6 +308,13 @@ input_datetime:
     name: Weihnachtsbaum aus um
     icon: mdi:weather-night
     has_date: false
+    has_time: true
+  # When the reminders speak again. Set to the next 05:00 whenever they are muted, and editable for
+  # longer visits.
+  reminders_muted_until:
+    name: Erinnerungen stumm bis
+    icon: mdi:bell-sleep
+    has_date: true
     has_time: true
 
 timer:

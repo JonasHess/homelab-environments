@@ -676,35 +676,6 @@
         abgeholt. Bitte heute Abend rausstellen.
   mode: single
 
-- id: '1793200000002'
-  alias: Cat litter reminder
-  description: >-
-    Announces on every Echo that the cat litter is due, at 18:09, 19:09, 20:09 and 21:09, one
-    minute before the trash reminder so the two never talk over each other. Due from Monday until
-    someone marks it as changed (input_datetime.cat_litter_changed, set by
-    script.mark_cat_litter_changed): a missed Monday keeps reminding every evening until done, and
-    only a change since this week's Monday counts, so a change on Sunday does not skip Monday.
-  triggers:
-  - trigger: time
-    at: '18:09:00'
-  - trigger: time
-    at: '19:09:00'
-  - trigger: time
-    at: '20:09:00'
-  - trigger: time
-    at: '21:09:00'
-  conditions:
-  - condition: template
-    value_template: >-
-      {{ (state_attr('input_datetime.cat_litter_changed', 'timestamp') or 0)
-         < (today_at() - timedelta(days=now().weekday())).timestamp() }}
-    note: Not changed since Monday 00:00 of this week. An unset helper counts as not done.
-  actions:
-  - action: script.reminder_announcement
-    data:
-      message: Bitte das Katzenstreu wechseln.
-  mode: single
-
 - id: '1793200000003'
   alias: Waste calendar health check
   description: >-
@@ -748,98 +719,6 @@
     - action: persistent_notification.dismiss
       data:
         notification_id: waste_calendar_health
-  mode: single
-
-- id: '1793200000004'
-  alias: Meter reading reminder
-  description: >-
-    Announces on every Echo that the meter readings are due, at 18:08, 19:08, 20:08 and 21:08, one
-    minute before the cat litter reminder so the reminders never talk over each other. Due from the
-    1st of each month until someone marks the readings as taken (input_datetime.meters_read, set by
-    script.mark_meters_read): a missed 1st keeps reminding every evening until done, and only a
-    reading since the 1st 00:00 of this month counts, so a reading on the 31st does not skip the
-    next month.
-  triggers:
-  - trigger: time
-    at: '18:08:00'
-  - trigger: time
-    at: '19:08:00'
-  - trigger: time
-    at: '20:08:00'
-  - trigger: time
-    at: '21:08:00'
-  conditions:
-  - condition: template
-    value_template: >-
-      {{ (state_attr('input_datetime.meters_read', 'timestamp') or 0)
-         < today_at().replace(day=1).timestamp() }}
-    note: Not read since the 1st 00:00 of this month. An unset helper counts as not done.
-  actions:
-  - action: script.reminder_announcement
-    data:
-      message: Bitte die Zählerstände ablesen.
-  mode: single
-
-- id: '1793200000005'
-  alias: Sport reminder Jonas
-  description: >-
-    Announces on every Echo that Jonas is due for sport, at 18:07, 19:07, 20:07 and 21:07, staggered
-    against the other evening reminders so they never talk over each other. Due once 7 or more
-    calendar days have passed since Jonas's last workout (input_datetime.sport_jonas, set by
-    script.mark_sport_jonas), so the week rolls with the last workout instead of a fixed weekday,
-    and a missed day keeps reminding every evening until done.
-  triggers:
-  - trigger: time
-    at: '18:07:00'
-  - trigger: time
-    at: '19:07:00'
-  - trigger: time
-    at: '20:07:00'
-  - trigger: time
-    at: '21:07:00'
-  variables:
-    days: >-
-      {{ (now().date() - as_datetime(state_attr('input_datetime.sport_jonas', 'timestamp') or 0)
-          .astimezone(now().tzinfo).date()).days }}
-  conditions:
-  - condition: template
-    value_template: '{{ days >= 7 }}'
-    note: An unset helper is 1970, so it counts as due.
-  actions:
-  - action: script.reminder_announcement
-    data:
-      message: 'Jonas, Zeit für Sport: dein letztes Training ist {{ days }} Tage her.'
-  mode: single
-
-- id: '1793200000006'
-  alias: Sport reminder Lena
-  description: >-
-    Announces on every Echo that Lena is due for sport, at 18:06, 19:06, 20:06 and 21:06, staggered
-    against the other evening reminders so they never talk over each other. Due once 7 or more
-    calendar days have passed since Lena's last workout (input_datetime.sport_lena, set by
-    script.mark_sport_lena), so the week rolls with the last workout instead of a fixed weekday,
-    and a missed day keeps reminding every evening until done.
-  triggers:
-  - trigger: time
-    at: '18:06:00'
-  - trigger: time
-    at: '19:06:00'
-  - trigger: time
-    at: '20:06:00'
-  - trigger: time
-    at: '21:06:00'
-  variables:
-    days: >-
-      {{ (now().date() - as_datetime(state_attr('input_datetime.sport_lena', 'timestamp') or 0)
-          .astimezone(now().tzinfo).date()).days }}
-  conditions:
-  - condition: template
-    value_template: '{{ days >= 7 }}'
-    note: An unset helper is 1970, so it counts as due.
-  actions:
-  - action: script.reminder_announcement
-    data:
-      message: 'Lena, Zeit für Sport: dein letztes Training ist {{ days }} Tage her.'
   mode: single
 
 - id: '1793300000001'
@@ -888,3 +767,145 @@
     target:
       entity_id: switch.s28
   mode: restart
+
+- id: '1793400000001'
+  alias: Household reminder
+  description: >-
+    Reminds of everything that is due in the household except the trash, which has its own reminder
+    because it must not be missed. Each of the three rounds (from 18:07, 19:07 and 20:07) rings a
+    bell on the Echos and names what is due 10 minutes later, in one announcement however much it
+    is. The bell leaves time to mute the reminders before anything is said. What is done by then is
+    left out, and once nothing is due the remaining bells and announcements of the evening are
+    skipped. The odd minutes keep clear of the trash reminder (10 past) and of alarms people set on
+    the hour.
+    Each entry names the input_datetime that its mark script sets and how often it is due: a number
+    of calendar days since the last time, "week" (from Monday) or "month" (from the 1st). Whatever
+    is missed stays due every evening until done.
+  triggers:
+  - trigger: time
+    at:
+    - '18:07:00'
+    - '19:07:00'
+    - '20:07:00'
+    id: bell
+  - trigger: time
+    at:
+    - '18:17:00'
+    - '19:17:00'
+    - '20:17:00'
+    id: speak
+  variables:
+    chores:
+    - last_done: input_datetime.bathroom_cleaned_eg
+      every: 7
+      task: das Bad im Erdgeschoss putzen
+    - last_done: input_datetime.bathroom_cleaned_1og
+      every: 7
+      task: das Bad im ersten Obergeschoss putzen
+    - last_done: input_datetime.bathroom_cleaned_2og
+      every: 7
+      task: das Bad im zweiten Obergeschoss putzen
+    - last_done: input_datetime.robot_water_refilled_eg
+      every: 7
+      task: beim Saugroboter im Erdgeschoss Wasser nachfüllen
+    - last_done: input_datetime.robot_water_refilled_1og
+      every: 7
+      task: beim Saugroboter im ersten Obergeschoss Wasser nachfüllen
+    - last_done: input_datetime.robot_water_refilled_2og
+      every: 7
+      task: beim Saugroboter im zweiten Obergeschoss Wasser nachfüllen
+    - last_done: input_datetime.bed_sheets_changed
+      every: 14
+      task: das Bett im Schlafzimmer frisch beziehen
+    - last_done: input_datetime.cat_litter_changed
+      every: week
+      task: das Katzenstreu wechseln
+    - last_done: input_datetime.meters_read
+      every: month
+      task: die Zählerstände ablesen
+    sport:
+    - last_done: input_datetime.sport_jonas
+      name: Jonas
+    - last_done: input_datetime.sport_lena
+      name: Lena
+    message: >-
+      {% set today = now().date() %}
+      {% set ns = namespace(tasks=[], sport='') %}
+      {% for c in chores %}
+      {% set last = as_datetime(state_attr(c.last_done, 'timestamp') or 0).astimezone(now().tzinfo).date() %}
+      {% if c.every == 'week' %}{% set due = last < today - timedelta(days=today.weekday()) %}
+      {% elif c.every == 'month' %}{% set due = last < today.replace(day=1) %}
+      {% else %}{% set due = (today - last).days >= c.every %}
+      {% endif %}
+      {% if due %}{% set ns.tasks = ns.tasks + [c.task] %}{% endif %}
+      {% endfor %}
+      {% for p in sport %}
+      {% set days = (today - as_datetime(state_attr(p.last_done, 'timestamp') or 0).astimezone(now().tzinfo).date()).days %}
+      {% if days >= 7 %}{% set ns.sport = ns.sport ~ ' ' ~ p.name ~ ', Zeit für Sport: dein letztes Training ist ' ~ days ~ ' Tage her.' %}{% endif %}
+      {% endfor %}
+      {% set t = ns.tasks %}
+      {% set chores_text = '' if not t else 'Bitte ' ~ (t[0] if t | count == 1 else t[:-1] | join(', ') ~ ' und ' ~ t[-1]) ~ '.' %}
+      {{ (chores_text ~ ns.sport) | trim }}
+  conditions:
+  - condition: template
+    value_template: "{{ message != '' }}"
+    note: An unset helper is 1970, so it counts as due.
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: bell
+      sequence:
+      - action: script.reminder_bell
+    default:
+    - action: script.reminder_announcement
+      data:
+        message: '{{ message }}'
+  mode: single
+
+- id: '1793400000002'
+  alias: Reminder mute ends by itself
+  description: >-
+    Keeps a mute of the household reminders (input_boolean.reminders_muted) temporary, so a forgotten
+    one cannot silence them for good. Muting sets input_datetime.reminders_muted_until to the next
+    05:00. At that time the mute is switched off; moving the time extends or shortens it, and a time
+    in the past ends it at once. A restart of Home Assistant ends a mute that ran out meanwhile.
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.reminders_muted
+    from: 'off'
+    to: 'on'
+    id: muted
+  - trigger: time
+    at: input_datetime.reminders_muted_until
+  - trigger: state
+    entity_id: input_datetime.reminders_muted_until
+    to:
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: state
+    entity_id: input_boolean.reminders_muted
+    state: 'on'
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: muted
+      sequence:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.reminders_muted_until
+        data:
+          timestamp: >-
+            {% set five = today_at('05:00') %}
+            {{ (five if now() < five else five + timedelta(days=1)).timestamp() }}
+    - conditions:
+      - condition: template
+        value_template: >-
+          {{ (state_attr('input_datetime.reminders_muted_until', 'timestamp') or 0) <= now().timestamp() }}
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.reminders_muted
+  mode: queued

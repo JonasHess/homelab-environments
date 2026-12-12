@@ -96,7 +96,7 @@ reminder_announcement:
   alias: Reminder announcement
   description: Speaks a household reminder on every Echo at the volume each one is set to.
     Unlike the cat escape alarm it never raises the volume, because a reminder must not be
-    louder than the room was left.
+    louder than the room was left. Says nothing while input_boolean.reminders_muted is on.
   fields:
     message:
       name: Message
@@ -105,6 +105,9 @@ reminder_announcement:
       selector:
         text:
   sequence:
+  - condition: template
+    value_template: "{{ not is_state('input_boolean.reminders_muted', 'on') }}"
+    note: Only an explicit mute silences reminders; a missing or unknown helper does not.
   - action: notify.alexa_media_ueberall
     data:
       message: '{{ message }}'
@@ -113,6 +116,58 @@ reminder_announcement:
     note: The group target speaks only via announce; plain TTS to it is silently dropped.
   mode: queued
   max: 10
+
+reminder_bell:
+  alias: Reminder bell
+  description: Rings a short bell on the Echos as an early notice that a household reminder follows.
+    Silent while input_boolean.reminders_muted is on.
+  icon: mdi:bell-ring
+  sequence:
+  - condition: template
+    value_template: "{{ not is_state('input_boolean.reminders_muted', 'on') }}"
+  - action: media_player.play_media
+    target:
+      entity_id:
+      - media_player.schlafzimmer
+      - media_player.buero
+      - media_player.badezimmer
+      - media_player.kueche
+      - media_player.alexa_studio
+      - media_player.wohnzimmer_tv
+    data:
+      media_content_type: sound
+      media_content_id: bell_02
+    note: Addressed to each Echo, not to the speaker group. An unknown sound name fails silently, so
+      listen to a new one before using it.
+  mode: single
+
+toggle_reminder_mute:
+  alias: Toggle reminder mute
+  description: Mutes all spoken household reminders, or ends the mute, and says which of the two
+    happened. Called by a long press on any reminder button (not the cat alarm button). A mute ends
+    by itself, see the automation "Reminder mute ends by itself".
+  icon: mdi:bell-off
+  sequence:
+  - if:
+    - condition: state
+      entity_id: input_boolean.reminders_muted
+      state: 'on'
+    then:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.reminders_muted
+    - action: script.reminder_announcement
+      data:
+        message: Alle Erinnerungen sind wieder an.
+    else:
+    - action: script.reminder_announcement
+      data:
+        message: Alle Erinnerungen sind jetzt stumm.
+      note: Must come before the mute, which would silence this confirmation too.
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.reminders_muted
+  mode: single
 
 mark_trash_put_out:
   alias: Mark trash put out
@@ -192,6 +247,122 @@ mark_sport_lena:
   - action: script.reminder_announcement
     data:
       message: Lena hat Sport gemacht.
+    note: Spoken confirmation, because the Zigbee button itself gives no feedback.
+  mode: single
+
+mark_bathroom_cleaned_eg:
+  alias: Mark bathroom cleaned EG
+  description: Records that the EG bathroom was cleaned, which silences its part of the household
+    reminder for the next 7 days. Called by the dashboard button and the SW-Reminder-Bad-EG button.
+  sequence:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.bathroom_cleaned_eg
+    data:
+      timestamp: '{{ now().timestamp() }}'
+  - action: script.reminder_announcement
+    data:
+      message: Das Bad im Erdgeschoss wurde geputzt.
+    note: Spoken confirmation, because the Zigbee button itself gives no feedback.
+  mode: single
+
+mark_bathroom_cleaned_1og:
+  alias: Mark bathroom cleaned 1OG
+  description: Records that the 1OG bathroom was cleaned, which silences its part of the household
+    reminder for the next 7 days. Called by the dashboard button and the SW-Reminder-Bad-1OG button.
+  sequence:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.bathroom_cleaned_1og
+    data:
+      timestamp: '{{ now().timestamp() }}'
+  - action: script.reminder_announcement
+    data:
+      message: Das Bad im ersten Obergeschoss wurde geputzt.
+    note: Spoken confirmation, because the Zigbee button itself gives no feedback.
+  mode: single
+
+mark_bathroom_cleaned_2og:
+  alias: Mark bathroom cleaned 2OG
+  description: Records that the 2OG bathroom was cleaned, which silences its part of the household
+    reminder for the next 7 days. Called by the dashboard button and the SW-Reminder-Bad-2OG button.
+  sequence:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.bathroom_cleaned_2og
+    data:
+      timestamp: '{{ now().timestamp() }}'
+  - action: script.reminder_announcement
+    data:
+      message: Das Bad im zweiten Obergeschoss wurde geputzt.
+    note: Spoken confirmation, because the Zigbee button itself gives no feedback.
+  mode: single
+
+mark_robot_water_refilled_eg:
+  alias: Mark robot water refilled EG
+  description: Records that the EG vacuum robot got fresh water, which silences its part of the
+    household reminder for the next 7 days. Called by the dashboard button and the
+    SW-Reminder-Saugroboter-EG button.
+  sequence:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.robot_water_refilled_eg
+    data:
+      timestamp: '{{ now().timestamp() }}'
+  - action: script.reminder_announcement
+    data:
+      message: Der Saugroboter im Erdgeschoss hat frisches Wasser.
+    note: Spoken confirmation, because the Zigbee button itself gives no feedback.
+  mode: single
+
+mark_robot_water_refilled_1og:
+  alias: Mark robot water refilled 1OG
+  description: Records that the 1OG vacuum robot got fresh water, which silences its part of the
+    household reminder for the next 7 days. Called by the dashboard button and the
+    SW-Reminder-Saugroboter-1OG button.
+  sequence:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.robot_water_refilled_1og
+    data:
+      timestamp: '{{ now().timestamp() }}'
+  - action: script.reminder_announcement
+    data:
+      message: Der Saugroboter im ersten Obergeschoss hat frisches Wasser.
+    note: Spoken confirmation, because the Zigbee button itself gives no feedback.
+  mode: single
+
+mark_robot_water_refilled_2og:
+  alias: Mark robot water refilled 2OG
+  description: Records that the 2OG vacuum robot got fresh water, which silences its part of the
+    household reminder for the next 7 days. Called by the dashboard button and the
+    SW-Reminder-Saugroboter-2OG button.
+  sequence:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.robot_water_refilled_2og
+    data:
+      timestamp: '{{ now().timestamp() }}'
+  - action: script.reminder_announcement
+    data:
+      message: Der Saugroboter im zweiten Obergeschoss hat frisches Wasser.
+    note: Spoken confirmation, because the Zigbee button itself gives no feedback.
+  mode: single
+
+mark_bed_sheets_changed:
+  alias: Mark bed sheets changed
+  description: Records that the bedroom bed sheets were changed, which silences its part of the
+    household reminder for the next 14 days. Called by the dashboard button and the
+    SW-Reminder-Bettwaesche button.
+  sequence:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.bed_sheets_changed
+    data:
+      timestamp: '{{ now().timestamp() }}'
+  - action: script.reminder_announcement
+    data:
+      message: Das Bett im Schlafzimmer ist frisch bezogen.
     note: Spoken confirmation, because the Zigbee button itself gives no feedback.
   mode: single
 
