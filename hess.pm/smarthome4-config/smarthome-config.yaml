@@ -429,6 +429,12 @@ smartHome:
       entityRefs:
       - script.toggle_reminder_mute
   - type: Script
+    id: script_toggle_wakeup_mute
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.toggle_wakeup_mute
+  - type: Script
     id: script_mark_trash_put_out
     lookups:
     - type: staticEntity
@@ -1582,6 +1588,8 @@ smartHome:
   # Bedside button for going to sleep: a single press turns off all lights on the 2OG. Each room keeps
   # its own off-lock, so the bedroom stays dark while the way to the bathroom lights up again after
   # 30 s. After 21:00 it arms bedtime, like the bedroom Hue dimmers.
+  # A long press mutes or unmutes the spoken wake-up time of the next morning. It needs its own
+  # TriggersOnly group, because the lights-off profile acts on the single press only.
   - name: Dach Schlafzimmer Lichter Aus
     type: SonoffSNZB01P
     devices:
@@ -1602,6 +1610,13 @@ smartHome:
       - light_treppe_dach
       - light_garderobe_dach
       - light_badezimmer_dach
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_wakeup_mute
   # Living room button: single press switches the RTX5080 gaming PC on (through its NanoKVM).
   - name: EG Wohnzimmer GamingPC
     type: SonoffSNZB01P
