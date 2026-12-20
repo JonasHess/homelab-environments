@@ -160,6 +160,14 @@ smartHome:
     - type: staticEntity
       entityRefs:
       - light.wohnzimmer
+  # The Centris ceiling light on its own, for the Wohnzimmer dial. It is also a member of the
+  # light.wohnzimmer group, so the room's scenes and off commands still reach it.
+  - type: Light
+    id: light_wohnzimmer_centris
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - light.wohnzimmer_deckenlampe_centris_mitte
   - type: Cover
     id: cover_wohnzimmer_rollo_links
     lookups:
@@ -1224,6 +1232,72 @@ smartHome:
           condition: morning_dim
       homeAssistantResources:
       - light_wohnzimmer
+  # Hue tap dial in the Wohnzimmer: short press on, hold off, the dial dims the last used button's
+  # lights (button 1 by default). 1 = Wohnzimmer, 2 = Esszimmer, 3 = only the Centris (full
+  # brightness, the dial sets the level), 4 = both rooms; a quick second hold on 4 disables motion
+  # for 4 h in both rooms.
+  - name: EG Wohnzimmer Dial
+    type: HueRDM002
+    devices:
+    - SW-EG-WZ-DIAL
+    groups:
+    - position: '1'
+      profile: HueRDM002Button1LightDefault
+      triggers:
+      - trigger: HUE_RDM002_BUTTON_1
+        sequences:
+        - homeAssistantResources:
+          - Wohnzimmer DimmerSwitch 01 Day
+          condition: morning_bright_or_day
+        - homeAssistantResources:
+          - Wohnzimmer DimmerSwitch 01 Night
+          condition: morning_dim
+      homeAssistantResources:
+      - light_wohnzimmer
+    - position: '1'
+      profile: HueRDM002Button2LightDefault
+      triggers:
+      - trigger: HUE_RDM002_BUTTON_2
+        sequences:
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Day
+          condition: morning_bright_or_day
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Night
+          condition: morning_dim
+      homeAssistantResources:
+      - light_esszimmer
+    - position: '1'
+      profile: HueRDM002Button3LightDefault
+      triggers:
+      - trigger: HUE_RDM002_BUTTON_3
+        sequences:
+        - homeAssistantResources:
+          - light_wohnzimmer_centris
+      homeAssistantResources:
+      - light_wohnzimmer_centris
+    - position: '1'
+      profile: HueRDM002Button4LightDefault
+      triggers:
+      - trigger: HUE_RDM002_BUTTON_4
+        sequences:
+        - homeAssistantResources:
+          - Wohnzimmer DimmerSwitch 01 Day
+          condition: morning_bright_or_day
+        - homeAssistantResources:
+          - Wohnzimmer DimmerSwitch 01 Night
+          condition: morning_dim
+      - trigger: HUE_RDM002_BUTTON_4
+        sequences:
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Day
+          condition: morning_bright_or_day
+        - homeAssistantResources:
+          - Esszimmer DimmerSwitch 01 Night
+          condition: morning_dim
+      homeAssistantResources:
+      - light_wohnzimmer
+      - light_esszimmer
   # 2-gang shutter switch for the Wohnzimmer rollos. Gangs are crossed on purpose:
   # left gang controls the RIGHT rollo, right gang controls the LEFT rollo.
   - name: EG Esszimmer 3
