@@ -589,6 +589,24 @@ smartHome:
           condition: bedtime_dim
       homeAssistantResources:
       - light_buero_jonas
+    # Lights out for the whole 2OG: hold OFF to select this group, then tap OFF. The same lights as
+    # the bedside button, but a quick second tap escalates to the 4 h disable lock on all of them.
+    # ON has no scene here; UP/DOWN dim all six. The dimmer falls back to group 1 after 5 min.
+    - position: '4'
+      profile: HUE_DIMMER_SWITCH_LIGHT_DEFAULT
+      triggers:
+      - trigger: BUTTON_4
+        setVariables:
+        - id: bedtime
+          value: true
+          condition: bedtime_arm_window
+      homeAssistantResources:
+      - light_schlafzimmer
+      - light_buero_jonas
+      - light_dach
+      - light_treppe_dach
+      - light_garderobe_dach
+      - light_badezimmer_dach
   - name: Eszimmer Hie Dimmer
     type: HueDimmerSwitch
     devices:
