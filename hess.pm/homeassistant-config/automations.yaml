@@ -1021,18 +1021,20 @@
   description: >-
     The Windfang is the shared house entrance, outside the flat, so its devices carry the prefix
     Allgemein- and are deliberately left out of smarthome4: no lock, scene or lights-out button of
-    the flat touches them. The relay Allgemein-Windfang-Licht follows the presence sensor
-    Allgemein-Windfang-Bewegung: on when someone is there, off once the entrance has been empty for
-    the run-on time (input_number.windfang_licht_nachlauf, 2 minutes if unset). A restart of Home
-    Assistant switches the light off unless someone is there. It is a switch, not a light entity,
-    so the nightly script.turn_off_all_lights does not affect it.
+    the flat touches them. The relay Allgemein-Windfang-Licht does not power the light itself: it
+    holds the building's 5 minute staircase timer, which starts counting only once the relay is off.
+    The relay follows binary_sensor.allgemein_windfang_belegt (someone seen, or a door opened less
+    than 30 minutes ago): on at once, off once it has been false for the run-on time
+    (input_number.windfang_licht_nachlauf, 2 minutes if unset). The light goes out 5 minutes after
+    that. A restart of Home Assistant switches the relay off unless the entrance is in use. It is a
+    switch, not a light entity, so the nightly script.turn_off_all_lights does not affect it.
   triggers:
   - trigger: state
-    entity_id: binary_sensor.allgemein_windfang_bewegung_presence
+    entity_id: binary_sensor.allgemein_windfang_belegt
     to: 'on'
     id: arrive
   - trigger: state
-    entity_id: binary_sensor.allgemein_windfang_bewegung_presence
+    entity_id: binary_sensor.allgemein_windfang_belegt
     to: 'off'
     for:
       minutes: "{{ states('input_number.windfang_licht_nachlauf') | int(2) }}"
@@ -1060,7 +1062,7 @@
       - condition: not
         conditions:
         - condition: state
-          entity_id: binary_sensor.allgemein_windfang_bewegung_presence
+          entity_id: binary_sensor.allgemein_windfang_belegt
           state: 'on'
       sequence:
       - action: switch.turn_off

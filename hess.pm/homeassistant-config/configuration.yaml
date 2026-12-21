@@ -480,6 +480,21 @@ template:
           {% elif h <= b + 5 %}false
           {% else %}{{ this.state == 'on' }}{% endif %}
 
+      # On while the shared Windfang (house entrance) is in use: the presence sensor sees someone, or
+      # one of its three doors is open and was opened less than 30 minutes ago. The limit keeps a
+      # door left open all night from holding the light on. An unavailable sensor counts as absent
+      # or closed. A restart of Home Assistant resets last_changed, so a door that was already open
+      # counts for another 30 minutes. now() re-renders the template every minute.
+      - name: Allgemein Windfang belegt
+        unique_id: allgemein_windfang_belegt
+        icon: mdi:door-open
+        state: >-
+          {% set doors = ['binary_sensor.haustuer_contact', 'binary_sensor.wohnungstuer_contact',
+                          'binary_sensor.wohnungstuer_nachbar_contact'] %}
+          {% set fresh_open = expand(doors) | selectattr('state', 'eq', 'on')
+               | selectattr('last_changed', 'gt', now() - timedelta(minutes=30)) | list %}
+          {{ is_state('binary_sensor.allgemein_windfang_bewegung_presence', 'on') or fresh_open | count > 0 }}
+
 http:
   use_x_forwarded_for: true
   trusted_proxies:

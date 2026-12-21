@@ -128,6 +128,8 @@ views:
       icon: mdi:door-sliding
     - type: entities
       entities:
+      - entity: binary_sensor.allgemein_windfang_belegt
+        name: Windfang belegt
       - entity: input_number.windfang_licht_nachlauf
         name: Windfang Nachlauf
 
