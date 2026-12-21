@@ -142,6 +142,21 @@ views:
       name: WZ Rollo Rechts
       features:
       - type: cover-position
+    - type: tile
+      entity: cover.sw_1og_gaestezimmer_rollo
+      name: Gaestezimmer Rollo
+      features:
+      - type: cover-position
+    - type: tile
+      entity: input_boolean.rollo_gaestezimmer_schedule
+      name: Gaestezimmer Zeitplan
+      icon: mdi:blinds-horizontal
+      tap_action:
+        action: toggle
+    - type: entities
+      entities:
+      - entity: input_datetime.rollo_gaestezimmer_earliest_open
+        name: Gaestezimmer auf fruehestens um
 
   - type: grid
     title: Medien

@@ -284,6 +284,12 @@ input_boolean:
     name: Weihnachtsbaum Zeitplan
     icon: mdi:calendar-clock
 
+  # Enables the sun schedule of the Gaestezimmer shutter. No initial: so the choice survives a
+  # restart; on a fresh install it starts off and has to be switched on once.
+  rollo_gaestezimmer_schedule:
+    name: Rollo Gaestezimmer Zeitplan
+    icon: mdi:blinds-horizontal
+
   # Silences every spoken household reminder and button confirmation, e.g. while guests are over.
   # Checked in script.reminder_announcement; switched off again at input_datetime.reminders_muted_until.
   # No initial: so a mute survives a restart.
@@ -390,6 +396,14 @@ input_datetime:
   christmas_tree_off:
     name: Weihnachtsbaum aus um
     icon: mdi:weather-night
+    has_date: false
+    has_time: true
+  # The Gaestezimmer shutter opens at sunrise, but not before this time, so guests are not woken in
+  # summer. No initial: so a time set in the UI survives a restart; on a fresh install it starts at
+  # 00:00 (= plain sunrise) and has to be set once (intended: 08:00).
+  rollo_gaestezimmer_earliest_open:
+    name: Rollo Gaestezimmer oeffnet fruehestens um
+    icon: mdi:weather-sunset-up
     has_date: false
     has_time: true
   # When the reminders speak again. Set to the next 05:00 whenever they are muted, and editable for

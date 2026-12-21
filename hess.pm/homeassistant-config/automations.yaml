@@ -946,3 +946,72 @@
         target:
           entity_id: input_boolean.wakeup_muted
   mode: queued
+
+- id: '1793500000001'
+  alias: Rollo Gaestezimmer schedule
+  description: >-
+    Closes the Gaestezimmer shutter 15 minutes after sunset and opens it at sunrise, but not before
+    input_datetime.rollo_gaestezimmer_earliest_open, while input_boolean.rollo_gaestezimmer_schedule
+    is on. Moving the shutter by hand holds until the next scheduled open or close. Switching the
+    schedule on and a restart of Home Assistant apply the position that is due right now, so a sun
+    event missed during a restart cannot leave the shutter open all night.
+    Another room's shutter gets a copy of this automation with its own cover and two helpers.
+  triggers:
+  - trigger: sun
+    event: sunset
+    offset: '00:15:00'
+    id: close
+  - trigger: sun
+    event: sunrise
+    id: open
+  - trigger: time
+    at: input_datetime.rollo_gaestezimmer_earliest_open
+    id: open
+  - trigger: state
+    entity_id: input_boolean.rollo_gaestezimmer_schedule
+    to: 'on'
+    id: apply
+  - trigger: homeassistant
+    event: start
+    id: apply
+  conditions:
+  - condition: state
+    entity_id: input_boolean.rollo_gaestezimmer_schedule
+    state: 'on'
+  actions:
+  - wait_template: "{{ not is_state('cover.sw_1og_gaestezimmer_rollo', 'unavailable') }}"
+    timeout:
+      minutes: 2
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: close
+      sequence:
+      - action: cover.close_cover
+        target:
+          entity_id: cover.sw_1og_gaestezimmer_rollo
+    # Open time: the sun is up (until the closing time 15 minutes after sunset) and it is not too
+    # early. A sunrise before the earliest time does nothing; the time trigger opens it later.
+    - conditions:
+      - condition: trigger
+        id:
+        - open
+        - apply
+      - condition: sun
+        after: sunrise
+        before: sunset
+        before_offset: '00:15:00'
+      - condition: time
+        after: input_datetime.rollo_gaestezimmer_earliest_open
+      sequence:
+      - action: cover.open_cover
+        target:
+          entity_id: cover.sw_1og_gaestezimmer_rollo
+    - conditions:
+      - condition: trigger
+        id: apply
+      sequence:
+      - action: cover.close_cover
+        target:
+          entity_id: cover.sw_1og_gaestezimmer_rollo
+  mode: restart
