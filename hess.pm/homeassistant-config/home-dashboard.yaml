@@ -122,6 +122,14 @@ views:
       entity: light.treppe_keller
       name: Treppe Keller
       icon: mdi:stairs
+    - type: tile
+      entity: switch.allgemein_windfang_licht
+      name: Windfang (Haus)
+      icon: mdi:door-sliding
+    - type: entities
+      entities:
+      - entity: input_number.windfang_licht_nachlauf
+        name: Windfang Nachlauf
 
   - type: grid
     title: Rollos

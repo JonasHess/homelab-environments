@@ -1015,3 +1015,55 @@
         target:
           entity_id: cover.sw_1og_gaestezimmer_rollo
   mode: restart
+
+- id: '1793600000001'
+  alias: Allgemein Windfang light follows presence
+  description: >-
+    The Windfang is the shared house entrance, outside the flat, so its devices carry the prefix
+    Allgemein- and are deliberately left out of smarthome4: no lock, scene or lights-out button of
+    the flat touches them. The relay Allgemein-Windfang-Licht follows the presence sensor
+    Allgemein-Windfang-Bewegung: on when someone is there, off once the entrance has been empty for
+    the run-on time (input_number.windfang_licht_nachlauf, 2 minutes if unset). A restart of Home
+    Assistant switches the light off unless someone is there. It is a switch, not a light entity,
+    so the nightly script.turn_off_all_lights does not affect it.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.allgemein_windfang_bewegung_presence
+    to: 'on'
+    id: arrive
+  - trigger: state
+    entity_id: binary_sensor.allgemein_windfang_bewegung_presence
+    to: 'off'
+    for:
+      minutes: "{{ states('input_number.windfang_licht_nachlauf') | int(2) }}"
+    id: empty
+  - trigger: homeassistant
+    event: start
+    id: startup
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: arrive
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.allgemein_windfang_licht
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: trigger
+          id: empty
+        - condition: trigger
+          id: startup
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: binary_sensor.allgemein_windfang_bewegung_presence
+          state: 'on'
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.allgemein_windfang_licht
+  mode: restart

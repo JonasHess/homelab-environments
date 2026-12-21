@@ -242,6 +242,17 @@ input_number:
     step: 1
     unit_of_measurement: min
     mode: slider
+  # Run-on time of the shared Windfang light (house entrance, not part of the flat) after the
+  # entrance has been empty. No initial: so a value set in the UI survives a restart; the automation
+  # falls back to 2 minutes while the slider has no usable value.
+  windfang_licht_nachlauf:
+    name: Windfang Licht Nachlauf
+    icon: mdi:timer-outline
+    min: 1
+    max: 30
+    step: 1
+    unit_of_measurement: min
+    mode: slider
 
 input_boolean:
   # Master switch for the cat escape alarm, flipped from the dashboard and later from a Zigbee
