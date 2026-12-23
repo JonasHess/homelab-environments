@@ -495,13 +495,12 @@ computer_starten:
     SW-DACH-SZ-Nachttisch-Jonas.
   icon: mdi:desktop-tower
   sequence:
-  - action: wake_on_lan.send_magic_packet
+  - action: rest_command.wol_relay_wake
     data:
-      mac: '84:47:09:a3:62:15'
-      broadcast_address: 192.168.1.255
-    note: Home Assistant runs in the pod network, where the default broadcast 255.255.255.255
-      likely never reaches the LAN, so the packet goes to the LAN's directed broadcast. The MAC
-      must be the computer's wired adapter with Wake-on-LAN enabled (ethtool shows Wake-on g).
+      target: ubuntu-pc
+    note: Sent through the wol-relay app, which broadcasts from the node; HA's own wake_on_lan
+      cannot reach the LAN from the pod network. The MAC of ubuntu-pc is in the wol-relay values
+      of hess.pm and must be the wired adapter with Wake-on-LAN enabled (ethtool shows Wake-on g).
   mode: single
 
 nanokvm_einschalten:

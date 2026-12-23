@@ -236,6 +236,17 @@ apps:
                   hostPath: /mnt/tank1/unencrypted/apps/prowlarr/config
                 media:
                   hostPath: /mnt/hdd-z1/encrypted/media
+  # Sends Wake-on-LAN packets from the node onto the LAN for Home Assistant, which cannot
+  # broadcast there from the pod network. POST http://wol-relay:9199/wake/<name>.
+  wol-relay:
+    enabled: true
+    argocd:
+      targetRevision: ~
+      helm:
+        values:
+          broadcastAddress: "192.168.1.255"
+          targets:
+            ubuntu-pc: "84:47:09:a3:62:15"
   homeassistant:
     enabled: true
     argocd:

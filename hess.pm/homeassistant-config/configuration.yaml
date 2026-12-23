@@ -94,6 +94,12 @@ rest_command:
       Cookie: "nano-kvm-token={{ token }}"
     payload: '{"type": "{{ type }}", "duration": {{ duration }}}'
     timeout: 10
+  # Wakes a machine by name through the wol-relay app (names and MACs in its env values). Home
+  # Assistant runs in the pod network, where its own wake_on_lan broadcast never reaches the LAN.
+  wol_relay_wake:
+    url: "http://wol-relay.argocd.svc.cluster.local:9199/wake/{{ target }}"
+    method: POST
+    timeout: 10
 
 input_number:
   # Days between two reminders of a chore, editable on the Haushalt dashboard. Only for chores counted
