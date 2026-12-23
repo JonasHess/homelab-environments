@@ -490,17 +490,18 @@ schlafzimmer_touchscreen_umschalten:
 
 computer_starten:
   alias: Computer starten
-  description: Wakes the computer with a Wake-on-LAN magic packet. Called by a long press on the
-    SW-DACH-SZ-Touchscreen button.
+  description: Wakes the Ubuntu computer (192.168.1.243) with a Wake-on-LAN magic packet. Called by
+    a long press on the SW-DACH-SZ-Touchscreen button and a single press on button 2 of
+    SW-DACH-SZ-Nachttisch-Jonas.
   icon: mdi:desktop-tower
   sequence:
   - action: wake_on_lan.send_magic_packet
     data:
-      mac: '00:00:5E:00:53:01'
-    note: Placeholder from the MAC range reserved for documentation, so it wakes nothing. Replace
-      it with the computer's MAC. Home Assistant runs in the pod network, where the default
-      broadcast 255.255.255.255 likely never reaches the LAN; if the computer does not wake, add
-      broadcast_address set to the LAN's directed broadcast (e.g. x.x.x.255).
+      mac: '84:47:09:a3:62:15'
+      broadcast_address: 192.168.1.255
+    note: Home Assistant runs in the pod network, where the default broadcast 255.255.255.255
+      likely never reaches the LAN, so the packet goes to the LAN's directed broadcast. The MAC
+      must be the computer's wired adapter with Wake-on-LAN enabled (ethtool shows Wake-on g).
   mode: single
 
 nanokvm_einschalten:
