@@ -538,6 +538,30 @@ smartHome:
     - type: staticEntity
       entityRefs:
       - script.rtx5080_gaming_pc_starten
+  - type: Script
+    id: script_dach_bathroom_spotify_play
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.dach_bathroom_spotify_play
+  - type: Script
+    id: script_dach_bathroom_radio_hr3_play
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.dach_bathroom_radio_hr3_play
+  - type: Script
+    id: script_dach_bathroom_radio_hr1_play
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.dach_bathroom_radio_hr1_play
+  - type: Script
+    id: script_dach_bathroom_radio_stop
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.dach_bathroom_radio_stop
   sensors:
   # Touching either bedroom control after 21:00 arms bedtime. Presence alone is not enough:
   # AbstractPresenceSensorService only emits on a room TRANSITION, so someone already lying in
@@ -1510,6 +1534,32 @@ smartHome:
           condition: bedtime_dim
       homeAssistantResources:
       - light_badezimmer_dach
+  # Tuya TS0044 four-button switch for the Echo in the Dach bathroom: 1 Spotify, 2 HR3, 3 HR1,
+  # 4 stop. Music started here is not the door automation's, so opening the door leaves it playing.
+  - name: Dach Bad Musik
+    type: TuyaTS0044
+    devices:
+    - SW-DACH-BAD-Musik
+    groups:
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: TUYA_TS0044_BUTTON_1_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_dach_bathroom_spotify_play
+      - trigger: TUYA_TS0044_BUTTON_2_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_dach_bathroom_radio_hr3_play
+      - trigger: TUYA_TS0044_BUTTON_3_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_dach_bathroom_radio_hr1_play
+      - trigger: TUYA_TS0044_BUTTON_4_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_dach_bathroom_radio_stop
   # Sonoff SNZB-01P reminder buttons: a single press marks the chore as done in Home Assistant,
   # a long press on any of them mutes or unmutes all spoken reminders. TriggersOnly sets no manual
   # lock and keeps no scene cycle; the double press is unused.

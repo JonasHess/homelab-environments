@@ -79,6 +79,45 @@ dach_bathroom_radio_play:
       so the radio plays exactly where the command was sent. The text must be in the Echo's
       language (German); Alexa picks the radio provider (usually TuneIn) for the station itself.
 
+dach_bathroom_spotify_play:
+  alias: Dach bathroom Spotify play
+  description: Plays music from Spotify on the bathroom Echo (Alexa Badezimmer) only. Button 1 of SW-DACH-BAD-Musik.
+  icon: mdi:spotify
+  sequence:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.badezimmer
+    data:
+      media_content_type: custom
+      media_content_id: 'Spiele Musik von Spotify'
+    note: Spoken to this one Echo like dach_bathroom_radio_play. Works only while Spotify is linked as a music service in the Alexa app.
+
+dach_bathroom_radio_hr3_play:
+  alias: Dach bathroom radio HR3 play
+  description: Plays HR3 on the bathroom Echo (Alexa Badezimmer) only, independent of input_select.badezimmer_radio_sender. Button 2 of SW-DACH-BAD-Musik.
+  icon: mdi:radio
+  sequence:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.badezimmer
+    data:
+      media_content_type: custom
+      media_content_id: 'Spiele HR3'
+    note: Spoken to this one Echo like dach_bathroom_radio_play.
+
+dach_bathroom_radio_hr1_play:
+  alias: Dach bathroom radio HR1 play
+  description: Plays HR1 on the bathroom Echo (Alexa Badezimmer) only, independent of input_select.badezimmer_radio_sender. Button 3 of SW-DACH-BAD-Musik.
+  icon: mdi:radio
+  sequence:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.badezimmer
+    data:
+      media_content_type: custom
+      media_content_id: 'Spiele HR1'
+    note: Spoken to this one Echo like dach_bathroom_radio_play.
+
 dach_bathroom_radio_stop:
   alias: Dach bathroom radio stop
   description: Stops whatever plays on the bathroom Echo (Alexa Badezimmer); other Echos keep
