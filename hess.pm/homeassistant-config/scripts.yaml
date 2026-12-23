@@ -131,6 +131,31 @@ dach_bathroom_radio_stop:
       "Stopp" as a custom voice command instead; Alexa treats a spoken stop that reaches an Echo
       with nothing playing as "stop everything" and silences the other Echos too.
 
+schlafzimmer_spotify_play:
+  alias: Schlafzimmer Spotify play
+  description: Plays music from Spotify on the bedroom Echo (Alexa Schlafzimmer) only. Button 3 of SW-DACH-SZ-Nachttisch-Jonas.
+  icon: mdi:spotify
+  sequence:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.schlafzimmer
+    data:
+      media_content_type: custom
+      media_content_id: 'Spiele Musik von Spotify'
+    note: Spoken to this one Echo like dach_bathroom_spotify_play. Works only while Spotify is linked as a music service in the Alexa app.
+
+schlafzimmer_music_stop:
+  alias: Schlafzimmer music stop
+  description: Stops whatever plays on the bedroom Echo (Alexa Schlafzimmer); other Echos keep
+    playing. Hold on button 3 of SW-DACH-SZ-Nachttisch-Jonas.
+  icon: mdi:stop
+  sequence:
+  - action: media_player.media_stop
+    target:
+      entity_id: media_player.schlafzimmer
+    note: media_stop addresses only this Echo; a spoken "Stopp" could silence every Echo (see
+      dach_bathroom_radio_stop).
+
 reminder_announcement:
   alias: Reminder announcement
   description: Speaks a household reminder on every Echo at the volume each one is set to.

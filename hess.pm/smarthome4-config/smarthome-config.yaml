@@ -562,6 +562,18 @@ smartHome:
     - type: staticEntity
       entityRefs:
       - script.dach_bathroom_radio_stop
+  - type: Script
+    id: script_schlafzimmer_spotify_play
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.schlafzimmer_spotify_play
+  - type: Script
+    id: script_schlafzimmer_music_stop
+    lookups:
+    - type: staticEntity
+      entityRefs:
+      - script.schlafzimmer_music_stop
   sensors:
   # Touching either bedroom control after 21:00 arms bedtime. Presence alone is not enough:
   # AbstractPresenceSensorService only emits on a room TRANSITION, so someone already lying in
@@ -1814,6 +1826,60 @@ smartHome:
       profile: TriggersOnly
       triggers:
       - trigger: SONOFF_SNZB_01P_LONG
+        sequences:
+        - homeAssistantResources:
+          - script_toggle_wakeup_mute
+  # Tuya TS0044 on Jonas's bedside table. Button 4: a single press turns off all lights on the 2OG
+  # with the off-lock, like the Lichter-Aus button (no disable lock on a quick second press), and
+  # arms bedtime after 21:00; a hold mutes or unmutes the spoken wake-up time. Buttons 1-3 run
+  # scripts: 1 touchscreen, 2 computer (hold: gaming PC in the Wohnzimmer), 3 Spotify (hold: stop).
+  - name: Dach Schlafzimmer Nachttisch Jonas
+    type: TuyaTS0044
+    devices:
+    - SW-DACH-SZ-Nachttisch-Jonas
+    groups:
+    - position: '1'
+      profile: LightSwitch
+      profileOptions:
+        offTrigger: TUYA_TS0044_BUTTON_4_SINGLE
+        offEscalation: false
+      triggers:
+      - trigger: TUYA_TS0044_BUTTON_4_SINGLE
+        setVariables:
+        - id: bedtime
+          value: true
+          condition: bedtime_arm_window
+      homeAssistantResources:
+      - light_schlafzimmer
+      - light_buero_jonas
+      - light_dach
+      - light_treppe_dach
+      - light_garderobe_dach
+      - light_badezimmer_dach
+    - position: '1'
+      profile: TriggersOnly
+      triggers:
+      - trigger: TUYA_TS0044_BUTTON_1_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_schlafzimmer_touchscreen_umschalten
+      - trigger: TUYA_TS0044_BUTTON_2_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_computer_starten
+      - trigger: TUYA_TS0044_BUTTON_2_HOLD
+        sequences:
+        - homeAssistantResources:
+          - script_rtx5080_gaming_pc_starten
+      - trigger: TUYA_TS0044_BUTTON_3_SINGLE
+        sequences:
+        - homeAssistantResources:
+          - script_schlafzimmer_spotify_play
+      - trigger: TUYA_TS0044_BUTTON_3_HOLD
+        sequences:
+        - homeAssistantResources:
+          - script_schlafzimmer_music_stop
+      - trigger: TUYA_TS0044_BUTTON_4_HOLD
         sequences:
         - homeAssistantResources:
           - script_toggle_wakeup_mute
